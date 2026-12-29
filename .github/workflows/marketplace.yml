@@ -1,0 +1,104 @@
+name: 官方市场
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 输入 publish 才会正式发布，留空仅验证
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  validate:
+    outputs:
+      host: ${{ steps.pin.outputs.commit }}
+      previous: ${{ steps.previous.outputs.commit }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: pin
+        run: |
+          node -e 'const c=require("./.pi-square/marketplace.source.json").hostCommit; if (!/^[a-f0-9]{40}$/.test(c)) throw Error("Invalid commit"); console.log(`commit=${c}`)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with:
+          repository: pi-square-lab/pi-square
+          ref: ${{ steps.pin.outputs.commit }}
+          path: .build/host
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: .build/previous
+          persist-credentials: false
+      - id: previous
+        run: echo "commit=$(git -C .build/previous rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - name: 冻结安装并构建宿主依赖
+        working-directory: .build/host
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec turbo run build --filter=@pi-square-lab/plugin-vite... --filter=@pi-square-lab/plugin-cli... --filter=@pi-square-lab/capability-sdk... --filter=@pi-square/action-rpc... --filter=@pi-square/toolkit...
+      - run: |
+          node scripts/build.mjs
+          node scripts/verify.mjs
+          node --test scripts/*.test.mjs
+      - name: 使用已锁定的 Desktop 验证候选市场
+        env:
+          PI_SQUARE_MARKETPLACE_CANDIDATE_ROOT: ${{ github.workspace }}/out/catalog
+          PI_SQUARE_MARKETPLACE_CANDIDATE_ARTIFACTS: ${{ github.workspace }}/out/artifacts
+        run: pnpm -C .build/host/apps/desktop run test src/main/abilities/open-marketplace/marketplace-candidate.local.test.ts
+      - if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: out/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'publish' && github.ref == 'refs/heads/main' && github.repository == 'pi-square-lab/pi-square-marketplace'
+    needs: validate
+    environment: marketplace-production
+    concurrency: marketplace-production
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: pi-square-lab/pi-square
+          ref: ${{ needs.validate.outputs.host }}
+          path: .build/host
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: .build/previous
+      - run: test "$(git -C .build/previous rev-parse HEAD)" = "${{ needs.validate.outputs.previous }}"
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: out
+      - name: 核对发布版本、制品摘要，最后快进索引
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: node scripts/publish.mjs

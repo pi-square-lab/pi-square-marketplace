@@ -1,0 +1,33 @@
+{
+	"name": "@pi-square/plugin-pi-square-ui-design",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build:runner": "vp build --config vite.runner.config.ts",
+		"build": "pnpm run build:runner && vp build",
+		"check": "tsc --noEmit",
+		"test": "pnpm run build:runner && node ../../../../scripts/quality/run-vitest.mjs --run"
+	},
+	"dependencies": {
+		"fflate": "^0.8.2",
+		"isomorphic-git": "^1.41.3"
+	},
+	"devDependencies": {
+		"@tailwindcss/vite": "^4.1.12",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@pi-square-lab/plugin-sdk": "workspace:*",
+		"@pi-square-lab/plugin-vite": "workspace:*",
+		"devices.css": "0.2.0",
+		"happy-dom": "^20.11.1",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "^4.1.12",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:",
+		"esbuild": "0.28.2"
+	}
+}

@@ -1,0 +1,23 @@
+{
+	"name": "@pi-square/plugin-pi-square-actions",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vp build",
+		"check": "tsc --noEmit",
+		"test": "node ../../../../scripts/quality/run-vitest.mjs --run"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@pi-square-lab/plugin-sdk": "workspace:*",
+		"@pi-square-lab/plugin-vite": "workspace:*",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}

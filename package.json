@@ -1,0 +1,13 @@
+{
+  "name": "@pi-square-lab/pi-square-marketplace",
+  "private": true,
+  "type": "module",
+  "repository": "https://github.com/pi-square-lab/pi-square-marketplace",
+  "engines": { "node": "24.24.0" },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}

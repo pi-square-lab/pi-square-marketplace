@@ -1,0 +1,28 @@
+{
+	"name": "@pi-square/plugin-open-in-app",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "vp build",
+		"check": "tsc --noEmit",
+		"test": "node ../../../../scripts/quality/run-vitest.mjs --run"
+	},
+	"devDependencies": {
+		"@iconify-json/solar": "^1.2.5",
+		"@iconify/tailwind4": "^1.2.3",
+		"@tailwindcss/vite": "^4.1.12",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@pi-square-lab/plugin-sdk": "workspace:*",
+		"@pi-square-lab/plugin-vite": "workspace:*",
+		"jsdom": "26.1.0",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "^4.1.12",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}
