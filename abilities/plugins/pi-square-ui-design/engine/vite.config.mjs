@@ -1,4 +1,4 @@
-// pi-square Design Engine — shared vite template (materialized to ~/.pi-square/design-engine/<version>/).
+// pi-square Design Engine — shared vite template in the plugin's versioned data directory.
 // The design bundle dir (x.vetd/) is mounted via the VETD_SRC env var; the engine itself
 // never contains user content. See ADR-0053.
 import { readdirSync, watch } from "node:fs";

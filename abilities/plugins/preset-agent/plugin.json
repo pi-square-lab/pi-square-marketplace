@@ -21,10 +21,6 @@
 				"systemPromptPath": "agent/prompts/master.md",
 				"roles": [
 					"master"
-				],
-				"legacyIds": [
-					"master",
-					"leader"
 				]
 			},
 			{
@@ -36,10 +32,6 @@
 				"systemPromptPath": "agent/prompts/developer.md",
 				"roles": [
 					"developer"
-				],
-				"legacyIds": [
-					"executor",
-					"builder"
 				]
 			},
 			{
@@ -50,9 +42,6 @@
 				"avatar": "agent/avatars/researcher.webp",
 				"systemPromptPath": "agent/prompts/researcher.md",
 				"roles": [
-					"researcher"
-				],
-				"legacyIds": [
 					"researcher"
 				]
 			},
@@ -65,10 +54,6 @@
 				"systemPromptPath": "agent/prompts/auditor.md",
 				"roles": [
 					"auditor"
-				],
-				"legacyIds": [
-					"auditor",
-					"reviewer"
 				]
 			},
 			{

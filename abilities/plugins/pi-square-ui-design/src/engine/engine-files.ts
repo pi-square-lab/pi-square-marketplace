@@ -1,5 +1,5 @@
 // The engine template ships inside the plugin bundle as raw text and is
-// materialized to ~/.pi-square/design-engine/<version>/ at runtime (plugin fs.write
+// materialized under the plugin's versioned data directory at runtime (plugin fs.write
 // is project-scoped, so materialization goes through a `node -e` bootstrap).
 import engineIndexHtml from "../../engine/index.html?raw";
 import enginePackageJson from "../../engine/package.json?raw";

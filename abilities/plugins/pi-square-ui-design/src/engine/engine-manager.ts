@@ -1,8 +1,7 @@
 /**
  * Shared design-engine lifecycle (ADR-0053/0054):
  *
- * 1. Migrate the legacy ~/.pi-square/design-engine directory into this plugin's
- *    data namespace, then materialize the engine template there via `node -e`.
+ * 1. Materialize the bundled template only in this plugin's data namespace.
  * 2. One-time `npm ci` through ctx.command.spawn against the materialized
  *    package-lock.json (the managed runtime env points npm at the configured
  *    mirror and shared cache — see createPluginCommandEnvironment).
@@ -69,22 +68,6 @@ const BOOTSTRAP_SCRIPT = [
 	"console.log('ok');",
 ].join("");
 
-const MIGRATE_SCRIPT = [
-	"const fs=require('fs'),p=require('path');",
-	"const legacy=process.env.VETD_ENGINE_LEGACY,newBase=process.env.VETD_ENGINE_BASE;",
-	"if(!legacy||!newBase)throw new Error('engine migration env missing');",
-	"if(!fs.existsSync(legacy)){process.stdout.write('absent');process.exit(0)}",
-	"fs.mkdirSync(p.dirname(newBase),{recursive:true});",
-	"if(!fs.existsSync(newBase)){fs.renameSync(legacy,newBase);process.stdout.write('moved');process.exit(0)}",
-	"for(const ent of fs.readdirSync(legacy,{withFileTypes:true})){",
-	"if(!ent.isDirectory()||!/^\\d+\\.\\d+\\.\\d+$/.test(ent.name))continue;",
-	"const from=p.join(legacy,ent.name),to=p.join(newBase,ent.name);",
-	"if(!fs.existsSync(to))fs.renameSync(from,to);",
-	"}",
-	"if(fs.readdirSync(legacy).length===0)fs.rmdirSync(legacy);",
-	"process.stdout.write('merged');",
-].join("");
-
 const ENGINE_READY_SCRIPT = [
 	"const fs=require('fs'),p=require('path');",
 	"const root=process.env.VETD_ENGINE_ROOT;",
@@ -119,16 +102,11 @@ const PRUNE_SCRIPT = [
 // 引擎物化在设计稿所在的那台机器上，所以这些缓存都按机器分；同一会话里在本地与
 // 远程项目之间切换时，两边各有一份，不会互相串。
 const homeByMachine = new Map<string, string>();
-const migrationByMachine = new Map<string, Promise<void>>();
 const ensureByMachine = new Map<string, Promise<string>>();
 const servers = new Map<string, EngineServer>();
 
 function engineBaseDir(home: string): string {
 	return `${home}/.pi-square/plugin-data/pi-square-ui-design/design-engine`;
-}
-
-function legacyEngineBaseDir(home: string): string {
-	return `${home}/.pi-square/design-engine`;
 }
 
 async function resolveHome(ctx: PluginContext, route: string): Promise<string> {
@@ -152,33 +130,8 @@ async function resolveHome(ctx: PluginContext, route: string): Promise<string> {
  */
 export async function engineRootDir(ctx: PluginContext, route: string): Promise<string> {
 	const home = await resolveHome(ctx, route);
-	const machine = machineOf(route);
-	let migration = migrationByMachine.get(machine);
-	if (!migration) {
-		migration = migrateLegacyEngine(ctx, home, route).catch((error: unknown) => {
-			migrationByMachine.delete(machine);
-			throw error;
-		});
-		migrationByMachine.set(machine, migration);
-	}
-	await migration;
 	return qualifyLike(route, `${engineBaseDir(home)}/${ENGINE_VERSION}`);
 }
-
-export async function migrateLegacyEngine(ctx: PluginContext, home: string, route: string): Promise<void> {
-	const result = await ctx.command.run("node", ["-e", MIGRATE_SCRIPT], {
-		cwd: routeOf(route),
-		env: {
-			VETD_ENGINE_LEGACY: legacyEngineBaseDir(home),
-			VETD_ENGINE_BASE: engineBaseDir(home),
-		},
-		timeoutMs: 30_000,
-	});
-	if (result.exitCode !== 0) {
-		throw new Error(`engine migration failed: ${result.stderr || result.stdout}`);
-	}
-}
-
 
 /** 仅供测试：模板体量与传输方式的回归点，见 test/payload-transfer.test.ts。 */
 export const materializeEngineForTest = (ctx: PluginContext, engineRoot: string, route: string): Promise<void> =>

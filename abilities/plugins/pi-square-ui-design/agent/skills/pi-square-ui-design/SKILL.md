@@ -5,7 +5,7 @@ description: "Build and edit design documents (.vetd) on the pi-square design ca
 
 # pi-square UI Design
 
-A design document is ONE directory — `login-app.vetd/` — holding everything:
+Each design lives in ONE directory:
 
 ```text
 login-app.vetd/
