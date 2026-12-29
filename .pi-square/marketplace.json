@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 3,
+  "name": "pi-square-marketplace",
+  "displayName": "pi-square 官方插件市场",
+  "repository": "https://github.com/pi-square-lab/pi-square-marketplace",
+  "marketplaceVersion": "initial-empty",
+  "minAppVersion": "0.1.14",
+  "abilities": []
+}
