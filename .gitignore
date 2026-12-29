@@ -1,0 +1,7 @@
+/.build/
+/out/
+node_modules/
+dist/
+release/
+*.pisquarepkg
+.env*
