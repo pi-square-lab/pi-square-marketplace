@@ -2,6 +2,10 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+/* 源码归档没有独立 Git 根时也不能扫描依赖和上次构建产物。 */
+@source not "../node_modules";
+@source not "../dist";
+@source not "../release";
 
 /* 按钮与菜单里用到的 iconify 图标由这里生成，随 dist/style.css 一起装进插件包。 */
 @plugin "@iconify/tailwind4";

@@ -5,6 +5,10 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 /* 交互模式的手机外壳（MIT，见 devices.css/LICENSE）。 */
 @import "devices.css/dist/devices.min.css";
+/* 源码归档没有独立 Git 根时也不能扫描依赖和上次构建产物。 */
+@source not "../node_modules";
+@source not "../dist";
+@source not "../release";
 /* 市场源码不携带测试；测试中的类名不能进入生产样式。 */
 @source not "../test";
 @source not "../test-support";

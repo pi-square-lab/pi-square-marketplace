@@ -5,3 +5,7 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+/* 源码归档没有独立 Git 根时也不能扫描依赖和上次构建产物。 */
+@source not "../node_modules";
+@source not "../dist";
+@source not "../release";
