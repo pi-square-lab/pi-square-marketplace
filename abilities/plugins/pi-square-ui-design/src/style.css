@@ -5,6 +5,9 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 /* 交互模式的手机外壳（MIT，见 devices.css/LICENSE）。 */
 @import "devices.css/dist/devices.min.css";
+/* 市场源码不携带测试；测试中的类名不能进入生产样式。 */
+@source not "../test";
+@source not "../test-support";
 
 /* 插件 CSS 被构建包进以插件根为界的 @scope，宿主 <html data-mode="dark"> 在作用域之外，
    任何祖先选择器（含 Tailwind dark: 变体）都匹配不到。明暗只能靠继承下来的宿主 CSS 变量，

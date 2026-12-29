@@ -4,6 +4,8 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+/* 市场源码不携带测试；测试中的类名不能进入生产样式。 */
+@source not "../test";
 
 /* 插件自带 iconify 图标：本插件在 index.tsx 里声明的 icon class 由这里生成，随
    dist/style.css 一起装进安装包。宿主加载插件样式后 class 即存在，因此工作区视图
